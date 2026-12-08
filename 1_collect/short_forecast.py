@@ -1,7 +1,8 @@
 # 기상청 과거 단기예보 수집. 당일 17시 발표, 다음 날 대상
-# API: 기상청 API허브 (https://apihub.kma.go.kr) nph-dfs_shrt_grd
-# 인증키: 실행 위치의 kma_hub_key.txt. 키 파일은 github에 업로드하지 않았습니다.
-# 출력: data/weather/fcst_points.csv. 전국의 격자점 예보값은 미저장, 발전소 5곳의 중심 격자점 값과 3×3 평균만 저장
+# 기상청 API허브 (https://apihub.kma.go.kr) nph-dfs_shrt_grd
+# 인증키: 실행 폴더의 kma_hub_key.txt, 저장소에 미포함
+# 출력:
+# - data/weather/fcst_points.csv: 발전소 5곳의 중심 격자점 값과 주변 3×3 평균. 전국 격자 값은 미저장
 
 import sys, re
 from pathlib import Path
@@ -17,13 +18,13 @@ PTS = {"IS": (56, 124), "YR": (86, 119), "SC": (101, 120), "BY": (97, 74), "HC":
 
 # 요청 요소와 시각. 시각은 예보 대상인 다음 날 KST
 # - SKY 하늘상태 1 맑음 / 3 구름많음 / 4 흐림: 06·09·12·15·18시
-# - POP 강수확률 n%, PTY 강수형태 0 없음 / 1 이상 비·눈: 09·12·15시
-# - REH 습도 n%: 12시
+# - POP 강수확률 %, PTY 강수형태 0 없음 / 1 이상 비·눈: 09·12·15시
+# - REH 습도 %: 12시
 # 3시간 간격: 2021-06-28 개편 전 동네예보는 3시간 간격, 개편 후 단기예보는 1시간 간격. 두 체계 통일을 위한 수집
 VARS = [("SKY", [6, 9, 12, 15, 18]), ("POP", [9, 12, 15]), ("PTY", [9, 12, 15]), ("REH", [12])]
 ISSUE = pd.date_range(                      # 발표일. 다음 날 대상이므로 기간 말일의 전날까지
     PERIOD[0], pd.Timestamp(PERIOD[1]) - pd.Timedelta(days=1))
-MAX_CALLS = 13000                           # 일일 한도 2만 회·5GB. 13,000회 × 341KB ≈ 4.4GB (2일에 걸쳐 수집함)
+MAX_CALLS = 13000                           # 일일 한도 2만 회·5GB. 13,000회 × 341KB ≈ 4.4GB (2일에 걸쳐 수집)
 
 
 def fetch(job):
@@ -37,7 +38,7 @@ def fetch(job):
         except requests.RequestException:
             continue
 
-        # HTTP 응답 형태가 text. 소수 형태의 숫자만 추출하여 격자 값으로 저장
+        # 응답은 텍스트. 소수 형태의 숫자만 추출해 격자 값으로 사용
         vals = re.findall(r"-?\d+\.\d+", r.content.decode("euc-kr", errors="replace"))
         if len(vals) != 149 * 253:          # 격자 수 불일치 시 재시도 없이 빈 목록
             return []
@@ -63,9 +64,9 @@ if __name__ == "__main__":
     # 요청 목록: (요소, 발표 D일 17시, 대상 D+1일 h시)
     jobs = [(v, f"{d:%Y%m%d}17", f"{d + pd.Timedelta(days=1):%Y%m%d}{h:02d}")
             for v, hs in VARS for d in ISSUE for h in hs]
-    jobs = [j for j in jobs if j not in done][:MAX_CALLS]       # 잔여분은 다음 날 재실행
+    jobs = [j for j in jobs if j not in done][:MAX_CALLS]       # 남은 요청은 다음 날 재실행 시 수신
 
-    for i in range(0, len(jobs), 1000):     # 요청 1,000개마다 CSV에 추가 저장 (요청 한도에 다라 중간 저장 용도)
+    for i in range(0, len(jobs), 1000):     # 요청 1,000개마다 CSV에 추가 저장 (요청 한도 도달 대비)
         with ThreadPoolExecutor(4) as ex:   # 4개 동시 요청
             rows = [r for rs in ex.map(fetch, jobs[i:i + 1000]) for r in rs]
 

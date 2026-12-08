@@ -1,6 +1,9 @@
 # 히마와리 8·9호 B03 가시 영상 수집. 한반도 영역, 2km, 월별 npz
-# NOAA Open Data Dissemination (https://registry.opendata.aws/noaa-himawari/), s3://noaa-himawari8, s3://noaa-himawari9
-# 출력: data/korea/korea_YYYY-MM.npz, data/korea/grid.npz, data/check/frames_saved.csv
+# NOAA(미국 해양대기청) Open Data Dissemination (https://registry.opendata.aws/noaa-himawari/), s3://noaa-himawari8, s3://noaa-himawari9
+# 출력:
+# - data/korea/korea_YYYY-MM.npz: 월별 영상
+# - data/korea/grid.npz: 픽셀별 위경도
+# - data/check/frames_saved.csv: 저장 영상 목록
 
 import sys, bz2, gc, os, datetime as dt
 from pathlib import Path
@@ -113,7 +116,7 @@ if __name__ == "__main__":
     for ym in pd.period_range(PERIOD[0][:7], PERIOD[1][:7], freq="M").strftime("%Y-%m"):
         extract_month(ym)
 
-    # 저장 영상 목록. 위성 번호·대체에서 시각 매친ㅇ 확인 용도
+    # 저장 영상 목록. 위성 번호와 대체 영상 시각 확인용
     fr = []
     for fp in sorted(KOREA.glob("korea_*.npz")):
         with np.load(fp) as d:

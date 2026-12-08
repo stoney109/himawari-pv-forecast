@@ -1,6 +1,9 @@
-# 기상청 ASOS 시간자료 수집. 공공데이터포털 기상청_지상(종관, ASOS) 시간자료 조회서비스 (https://www.data.go.kr/data/15057210/openapi.do)
-# 인증키: kma_key.txt. 키 파일은 github에 업로드하지 않았습니다.
-# 출력: data/weather/asos_{지점}_{연도}.csv, 합본 asos_hourly.csv
+# 기상청 ASOS(종관기상관측) 시간자료 수집
+# 공공데이터포털 기상청_지상(종관, ASOS) 시간자료 조회서비스 (https://www.data.go.kr/data/15057210/openapi.do)
+# 인증키: 실행 폴더의 kma_key.txt, 저장소에 미포함
+# 출력:
+# - data/weather/asos_{지점}_{연도}.csv: 지점·연도별 시간자료
+# - data/weather/asos_hourly.csv: 전체 합본
 
 import sys, os, time
 from pathlib import Path
@@ -45,7 +48,7 @@ def fetch_page(stn, a, b, page):
 
 
 if __name__ == "__main__":
-    # 1. 지점·연도별 수집. 요청 기간을 1년 단위로 나눠 파일 1개씩 저장
+    # 지점·연도별 수집. 요청 기간을 1년 단위로 나눠 파일 1개씩 저장
     WEATHER.mkdir(parents=True, exist_ok=True)
     y0, y1 = int(PERIOD[0][:4]), int(PERIOD[1][:4])    # 수집 연도 2021~2026
 
@@ -73,7 +76,7 @@ if __name__ == "__main__":
             pd.DataFrame(items).to_csv(fp, index=False, encoding="utf-8-sig")
             print(stn, y, len(items))               # 지점, 연도, 받은 행 수
 
-    # 2. 지점·연도 파일 → 합본
+    # 지점·연도 파일 → 합본
     W = pd.concat([pd.read_csv(f, low_memory=False)
                    for f in sorted(WEATHER.glob("asos_*_*.csv"))],
                   ignore_index=True)

@@ -1,10 +1,11 @@
-# 기상청 국지 수치예보 LDAPS 지표 하향 단파복사 수집 (다음 날 05~20시 일사량 예보)
-# API: 기상청 API허브 (https://apihub.kma.go.kr) um_grib_pt_tmfc.php, 지점별 요청
-# - 변수 4200: TDSWS, 단위 W/m², 직전 1시간 평균
+# LDAPS(기상청 국지 수치예보 모델) 일사량 예보 수집. 다음 날 05~20시
+# 기상청 API허브 (https://apihub.kma.go.kr) um_grib_pt_tmfc.php, 발전소별 요청
+# - 변수 4200: TDSWS 지표 하향 단파복사, 단위 W/m², 직전 1시간 평균
 # - 당일 00UTC = 09시 KST 실행, 예측 +20~+35시간 = 다음 날 05~20시 KST
 # - 위치: 발전소 위경도에서 가장 가까운 격자점
-# 인증키: kma_hub_key.txt. 키 파일은 github에 업로드하지 않았습니다.
-# 출력: data/weather/ldaps_points.csv
+# 인증키: 실행 폴더의 kma_hub_key.txt, 저장소에 미포함
+# 출력:
+# - data/weather/ldaps_points.csv: 발전소 × 실행일 × 대상 시각의 일사량
 
 import sys, re
 from pathlib import Path
