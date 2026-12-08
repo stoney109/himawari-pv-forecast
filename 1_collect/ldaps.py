@@ -10,7 +10,7 @@ import sys, re
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 import pandas as pd, requests
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # 상위 폴더 common.py 불러오기용
 from common import WEATHER, PERIOD, PLANTS
 
 URL = "https://apihub.kma.go.kr/api/typ06/url/um_grib_pt_tmfc.php"

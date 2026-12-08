@@ -7,7 +7,7 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, pandas as pd, requests
 from satpy import Scene
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # 상위 폴더 common.py 불러오기용
 from common import KOREA, CHECK, PERIOD, HOURS
 
 BAND, SEG = "B03", "S0210"                  # 0.64µm 가시 채널, 한반도가 들어 있는 북쪽 2번째 구역

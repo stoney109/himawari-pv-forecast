@@ -5,7 +5,7 @@
 import sys, os, time
 from pathlib import Path
 import pandas as pd, requests
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # 상위 폴더 common.py 불러오기용
 from common import WEATHER, PERIOD, STN_CAND
 
 URL = "http://apis.data.go.kr/1360000/AsosHourlyInfoService/getWthrDataList"
