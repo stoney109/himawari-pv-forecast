@@ -1,0 +1,6 @@
+data/
+kma_key.txt
+kma_hub_key.txt
+*.pt
+__pycache__/
+.ipynb_checkpoints/
