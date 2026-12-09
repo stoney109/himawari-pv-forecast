@@ -42,7 +42,7 @@ doy = 2 * np.pi * (P.date.dt.day_of_year - 1) / 365.25
 P["doy_sin"], P["doy_cos"] = np.sin(doy), np.cos(doy)
 
 # 관측(전운량·일조·습도)·영상 밝기 입력: h−2, h−1, h시 값
-# 영상 밝기 b3·b_half는 보정 전 값이라 8호 여부 h8도 함께 입력
+# 영상 밝기 b3·b_half는 8호 보정 전 값. 8호 여부 h8 열도 저장, 3_model/train_3h 입력에는 미포함
 P["h8"] = P.sat == "H08"
 
 for v in ["dc10Tca", "ss", "hm", "b3", "b_half", "h8", "has_img"]:     # 1·2시간 전 값 열 추가 (ex. ss_l1 = 1시간 전 일조)
