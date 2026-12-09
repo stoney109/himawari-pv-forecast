@@ -32,7 +32,7 @@ P["y3"] = P.cf + gd.cf.shift(-1) + gd.cf.shift(-2)                     # h~h+3�
 # - cf_sofar: 당일 05~h시 누적 발전량
 # - y3_yday: 전날 같은 시각의 정답
 for k in (1, 2, 3):
-    P[f"cf_l{k}"] = gd.cf.shift(k).fillna(0).where(P.cf.notna())       # 정지일 행은 비워 둠
+    P[f"cf_l{k}"] = gd.cf.shift(k).fillna(0).where(P.cf.notna())       # 정지일 행의 과거 발전량 비움
 
 P["cf_sofar"] = gd.cf.cumsum() - P.cf
 P["y3_yday"] = P.groupby(["code", "hour"]).y3.shift(1)

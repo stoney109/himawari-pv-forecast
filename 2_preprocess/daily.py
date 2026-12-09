@@ -1,13 +1,12 @@
 # 다음 날 총 발전량 예측용 표본 생성
 # 행: 발전소 × 날짜 D
 # 정답 y_next: D+1일 05~20시 발전량 합 ÷ 설비 용량
-# 입력: D일 20시까지의 발전량·관측·영상, D일 17시 발표 단기예보, D일 09시 실행 LDAPS
-# LDAPS: 기상청 국지 수치예보 모델
+# 모델 입력: D일 20시까지의 발전량·관측·영상, D일 17시 발표 단기예보, D일 09시 실행 LDAPS(기상청 국지 수치예보 모델)
 # 출력:
 # - data/track_daily/samples.csv: 표본 표
-# - data/track_daily/img_local_{코드}.npy: 발전소 주변 영상 (날짜, 15시각, 41, 49)
-# - data/track_daily/img_wide.npy: 한반도 축소 영상 (날짜, 15시각, 35, 48)
-# - data/track_daily/img_mask.npy: 영상 유무 (날짜, 15시각)
+# - data/track_daily/img_local_{코드}.npy: 발전소 주변 영상 (날짜, 시각 15, 41, 49)
+# - data/track_daily/img_wide.npy: 한반도 축소 영상 (날짜, 시각 15, 35, 48)
+# - data/track_daily/img_mask.npy: 영상 유무 (날짜, 시각 15)
 # - data/track_daily/norm_stats.json: 학습 구간 정규화 통계
 
 import sys, json, gc
@@ -108,7 +107,7 @@ for fp in sorted(KOREA.glob("korea_*.npz")):
     with np.load(fp) as d:
         x, t = d["x"], pd.DatetimeIndex(d["t"])
 
-    # 281은 8로 안 나누어떨어져 맨 아래 1줄은 제외
+    # 281은 8로 안 나누어떨어져 맨 아래 픽셀 1행 제외
     wide[slot.reindex(t).values.astype(int)] = (x[:, :280].astype(np.float32)
                                                 .reshape(len(x), 35, 8, 48, 8).mean((2, 4)))
 
@@ -151,7 +150,7 @@ S["f_old"] = S.f_old.fillna(0)
 S["f_miss"] = S[fcols].isna().all(axis=1).astype(float)             # 예보 전부 결측 표시 (2023-06-24~30 기간은 기상청 값 없음)
 
 # LDAPS 일사 예보 (W/m²): D일 09시 실행, D+1일 05~20시
-# 밤 일사는 0으로 수정 (8~4월 예보 중 해가 진 뒤에도 10~60 W/m²가 입력되어잇는 경우)
+# 밤 일사는 0으로 수정 (8~4월 예보 중 해가 진 뒤에도 10~60 W/m² 값이 들어 있는 경우)
 # 태양 위치는 밤 판정에만 사용, 입력에서 제외
 LD = pd.read_csv(WEATHER / "ldaps_points.csv", dtype={"tmfc": str, "tmef": str})
 t = pd.to_datetime(LD.tmef, format="%Y%m%d%H").dt.tz_localize("UTC")      # 1시간 평균 구간의 끝 시각 (UTC)

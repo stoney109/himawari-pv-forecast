@@ -50,7 +50,7 @@ def find(t_kst):
 
 
 def shrink(a):
-    # 0.5km → 2km, 4×4 평균
+    # 0.5km → 2km, 4×4 픽셀 평균
     h, w = a.shape[0] // 4 * 4, a.shape[1] // 4 * 4
     return a[:h, :w].reshape(h // 4, 4, w // 4, 4).mean(axis=(1, 3))
 

@@ -1,7 +1,8 @@
-# 8호 → 9호 밝기 보정값. 두 위성 동시 운영 기간 2022-12-01~13의 같은 시각 영상 쌍 비교
-# 37쌍 비교 결과, 8호 반사도 1% 초과 픽셀의 9호 ÷ 8호 중앙값 → common.H8_SCALE 0.944. 쌍별 중앙값 범위 0.942~0.949
-# JMA(일본 기상청) 공식 회귀 기울기 0.977가 한반도 영역·2km 축소 영상과 불일치하여 다시 계산
-# 출력: data/check/h8_h9_pairs.csv
+# 히마와리 8호 → 9호 밝기 보정값 계산. 두 위성 동시 운영 기간 2022-12-01~13에 같은 시각 찍은 영상 비교
+# 37개 시각 비교 결과, 8호 반사도 1% 초과 픽셀의 9호 ÷ 8호 중앙값 → common.H8_SCALE 0.944. 시각별 중앙값 범위 0.942~0.949
+# JMA(일본 기상청) 공식 회귀 기울기 0.977이 한반도 영역·2km 축소 영상과 맞지 않아 보정값을 다시 계산
+# 출력:
+# - data/check/h8_h9_pairs.csv: 시각별 회귀 기울기·밝기 비율·상관계수
 
 import sys, datetime as dt
 from pathlib import Path
@@ -19,7 +20,7 @@ cand = [dt.datetime(2022, 12, d, h) for d in range(1, 14) for h in (1, 3, 5)]
 pairs = [t for t in cand
          if all(requests.head(url_of(s, t), timeout=30).status_code == 200 for s in "89")]
 
-# 시각별 8호·9호 영상 쌍 다운로드, 2km 축소·float32
+# 시각별 8호·9호 영상 2장 다운로드, 2km 축소·float32
 with ThreadPoolExecutor(4) as ex:
     imgs = list(ex.map(lambda t: (fetch("8", t, np.float32)[0], fetch("9", t, np.float32)[0]),
                        pairs))
@@ -35,7 +36,7 @@ for t, (a8, a9) in zip(pairs, imgs):
     s, b = np.polyfit(a8[m], a9[m], 1)                      # 회귀 기울기·절편, JMA 값 0.977과 비교용
     l8, l9 = a8[land], a9[land]
     k = l8 > np.nanpercentile(l8, 20)                       # 내륙 픽셀 중 밝은 80%만 사용
-    ratio.append(a9[m] / a8[m])                             # 전체 쌍 통합 중앙값 계산
+    ratio.append(a9[m] / a8[m])                             # 전체 시각 통합 중앙값 계산용
     rows.append({"utc": t, "kst_hour": t.hour + 9, "n": int(m.sum()),
                  "slope": round(s, 4), "intercept": round(b, 3),
                  "ratio_all_median": round(float(np.median(a9[m] / a8[m])), 4),
@@ -45,5 +46,5 @@ for t, (a8, a9) in zip(pairs, imgs):
 P = pd.DataFrame(rows)
 P.to_csv(CHECK / "h8_h9_pairs.csv", index=False, encoding="utf-8-sig")
 
-# 최종 보정값: 전체 쌍 픽셀의 9호 ÷ 8호 중앙값
+# 최종 보정값: 전체 시각 픽셀의 9호 ÷ 8호 중앙값
 print(f"{len(P)}쌍, 9호 ÷ 8호 중앙값 {np.median(np.concatenate(ratio)):.4f}")

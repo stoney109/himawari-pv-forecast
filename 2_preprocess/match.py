@@ -63,7 +63,7 @@ for fp in sorted(KOREA.glob("korea_*.npz")):
         mm[p.code][k] = x[:, p.row - R:p.row + R + 1, p.col - C:p.col + C + 1]
 
 for m in mm.values():   # memmap에 쓴 값을 디스크 파일에 기록
-    m.flush()           # 버퍼 비우기~
+    m.flush()           # 버퍼 비우기
 
 del mm, m
 gc.collect()
@@ -126,7 +126,7 @@ for code, cands in STN_CAND.items():
 print("선택 지점", STN)
 
 # 관측값: tm = h시 값, h시까지 관측된 값만 입력
-# API 원본
+# ASOS API 원본 열
 # - 구름: dc10Tca 전운량 0~10, dc10LmcsCa 중하층운량 0~10, lcsCh 최저운고
 # - 일조·일사: ss 일조 시간 0~1, icsr 일사 MJ/m²
 # - 강수·시정: rn 강수량 mm, vs 시정
