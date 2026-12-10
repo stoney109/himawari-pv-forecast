@@ -42,7 +42,7 @@ days = pd.date_range(*PERIOD)
 # 크롭 배열의 시각: 1,734일 × 05~19시 정시 = 26,010
 grid_t = pd.DatetimeIndex(np.add.outer(days.values, np.array(HOURS, "timedelta64[h]")).ravel())
 N = len(grid_t)
-slot = pd.Series(np.arange(N), index=grid_t)        # 시각 → 크롭 배열 행 번호
+slot = pd.Series(np.arange(N), index=grid_t)        # 시각 -> 크롭 배열 행 번호
 
 # 메모리 절약용 memmap: 메모리 적재 없이 디스크 파일에 직접 기록
 mm = {p.code: np.lib.format.open_memmap(str(CROPS / p.file) + ".part", mode="w+", dtype=np.float16,
@@ -51,7 +51,7 @@ mm = {p.code: np.lib.format.open_memmap(str(CROPS / p.file) + ".part", mode="w+"
 for m in mm.values():   # 크롭 배열 전체를 NaN으로 초기화, 영상 없는 시각은 NaN으로 남음
     m[:] = np.nan
 
-# 월별 영상 → 5곳 크롭 배열에 기록
+# 월별 영상 -> 5곳 크롭 배열에 기록
 has = np.zeros(N, bool)
 for fp in sorted(KOREA.glob("korea_*.npz")):
     with np.load(fp) as d:
@@ -84,7 +84,7 @@ fi.to_csv(CROPS / "frame_index.csv", index=False, encoding="utf-8-sig")
 
 # 2·3. 밝기 요약과 발전량
 gh = pd.read_csv(CHECK / "generation_hourly.csv", parse_dates=["end_kst"])
-gh["start_kst"] = gh.end_kst - pd.Timedelta(hours=1)   # 원본 끝 시각 → 시작 시각, 영상 h시와 발전 h~h+1시 정렬
+gh["start_kst"] = gh.end_kst - pd.Timedelta(hours=1)   # 원본 끝 시각 -> 시작 시각, 영상 h시와 발전 h~h+1시 정렬
 stop = pd.read_csv(CHECK / "stop_days.csv", parse_dates=["date"])
 
 # 발전소별 시간별 표: 영상 밝기 요약 + 발전량
@@ -108,13 +108,13 @@ for p in META.itertuples():
 HM = pd.concat(rows, ignore_index=True)
 
 # 4. ASOS 지점 선택: 후보 중 학습 구간 09~16시 일조와 발전량의 상관 최대 지점
-# tm: 관측 시각. tm h시 일조 = h−1~h시 누적 → 발전량 h~h+1시에는 tm h+1시 값
+# tm: 관측 시각. tm h시 일조 = h−1~h시 누적 -> 발전량 h~h+1시에는 tm h+1시 값
 W = pd.read_csv(WEATHER / "asos_hourly.csv", low_memory=False, parse_dates=["tm"])
 T = HM[(HM.구간 == "학습") & ~HM.stop_day & HM.hour.between(9, 16)].copy()
 # zc: 발전소·월·시각별로 표준화한 발전량. 계절·시각 효과를 빼고 날씨 차이만 남김
 T["zc"] = T.groupby(["code", T.date.dt.month, "hour"]).cf.transform(
     lambda s: (s - s.mean()) / s.std())
-STN = {}                                            # 발전소 → 선택 지점
+STN = {}                                            # 발전소 -> 선택 지점
 for code, cands in STN_CAND.items():
     q = T[T.code == code]
     corr = {s: q.zc.corr(pd.Series(W[W.stnId == s].set_index("tm").ss
@@ -135,7 +135,7 @@ print("선택 지점", STN)
 WX = ["dc10Tca", "dc10LmcsCa", "lcsCh", "ss", "icsr", "vs", "hm", "ta", "td",
       "pv", "ts", "ws", "wd", "pa", "ps", "rn"]
 ALL = []
-for code, s in sorted(STN.items()):                 # 발전소 코드순으로 행 정렬
+for code, s in sorted(STN.items()):                 # 발전소 코드순 행 정렬
     q = HM[HM.code == code].copy()
     q["stnId"] = s
     q[WX] = W[W.stnId == s].set_index("tm")[WX].reindex(q.datetime_kst).values

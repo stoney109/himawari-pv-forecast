@@ -15,5 +15,5 @@ OUT.mkdir(exist_ok=True)
 
 # 시간별 통합 표 중 발전소·날짜·시각·발전 비율·정지일 열만 로드
 H = pd.read_csv(CHECK / "hourly_all.csv", usecols=["code", "date", "hour", "cf", "stop_day"])
-H["cf"] = H.cf.mask(H.stop_day)                  # 정지일 발전량 비움 → 정답에서 제외
+H["cf"] = H.cf.mask(H.stop_day)                  # 정지일 발전량 비움 -> 정답에서 제외
 H[["code", "date", "hour", "cf"]].to_csv(OUT / "hourly_cf.csv", index=False, encoding="utf-8-sig")

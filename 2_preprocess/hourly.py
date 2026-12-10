@@ -22,7 +22,7 @@ DATES = pd.DatetimeIndex(sorted(P.date.unique()))
 SAT8 = (P[P.code == CODES[0]].sat == "H08").values.reshape(len(DATES), N_SLOT)
 
 # 정답 y3 계산
-P.loc[P.stop_day, "cf"] = np.nan                                       # 정지일 발전량 비움 → 표본에서 제외
+P.loc[P.stop_day, "cf"] = np.nan                                       # 정지일 발전량 비움 -> 표본에서 제외
 P["month"] = P.date.dt.month
 gd = P.groupby(["code", "date"])
 P["y3"] = P.cf + gd.cf.shift(-1) + gd.cf.shift(-2)                     # h~h+3시 발전량 합
@@ -71,7 +71,7 @@ S = S[KEEP]                                                            # 3_model
 S.to_csv(OUT / "samples.csv", index=False, encoding="utf-8-sig")
 print(f"표본 {len(S):,}행 × {S.shape[1]}열")
 
-# 정규화 통계: 학습 구간 값의 평균·표준편차
+# 학습 데이터 기준 정규화 통계
 # 영상은 메모리 절약을 위해 7장마다 1장, 2픽셀마다 1픽셀만 사용
 tr_rows = np.isin(DATES, pd.DatetimeIndex(S[S.구간 == "학습"].date.unique()))   # 학습 구간 날짜 여부
 px = []

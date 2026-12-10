@@ -22,14 +22,14 @@ for code, r in PLANTS.iterrows():
     f, = [f for f in GEN.glob("*.csv") if r.file_kw in f.name]                 # 발전소 이름이 파일명에 든 CSV 선택
     df = pd.read_csv(f, encoding="cp949")
     df["date"] = pd.to_datetime(df.iloc[:, 0].astype(str).str[:10])            # 첫 열: 날짜
-    # 둘째 열: 발전 설비 번호 (n호기). 모두 1호기만 사용 ('삼척소내'는 1~4호기가 존재하는 케이스)
+    # 둘째 열: 발전 설비 번호 (n호기). 모두 1호기만 사용 ('삼척소내': 1~4호기가 존재하는 케이스)
     df = df[(df.iloc[:, 1] == 1) & (df.date >= PERIOD[0]) & (df.date <= PERIOD[1])]
     H = df[[str(i) for i in range(1, 25)]].apply(pd.to_numeric, errors="coerce")   # 시간 열 1~24만. 총량·평균·최대·최소 요약 열 제외
     w = pd.concat([df[["date"]].reset_index(drop=True),
                    H.reset_index(drop=True)], axis=1).sort_values("date").reset_index(drop=True)
-    stop = w.date[w.iloc[:, 1:].fillna(0).sum(axis=1) <= 0]                   # 일 합계 0 → 정지일, 결측은 0으로 계산
+    stop = w.date[w.iloc[:, 1:].fillna(0).sum(axis=1) <= 0]                   # 일 합계 0 -> 정지일, 결측은 0으로 계산
     stops += [dict(code=code, date=d.date(), 구간=split_of([d])[0]) for d in stop]
-    m = w.melt(id_vars="date", var_name="col", value_name="kwh")              # 날짜 × 24열 → 시각별 행
+    m = w.melt(id_vars="date", var_name="col", value_name="kwh")              # 날짜 × 24열 -> 시각별 행
     m["end_kst"] = m.date + pd.to_timedelta(m.col.astype(int), unit="h")      # k열의 끝 시각 k시
     m["code"] = code
     long.append(m[["code", "end_kst", "kwh"]])

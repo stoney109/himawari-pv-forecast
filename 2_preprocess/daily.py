@@ -1,7 +1,8 @@
 # 다음 날 총 발전량 예측용 표본 생성
 # 행: 발전소 × 날짜 D
 # 정답 y_next: D+1일 05~20시 발전량 합 ÷ 설비 용량
-# 모델 입력: D일 20시까지의 발전량·관측·영상, D일 17시 발표 단기예보, D일 09시 실행 LDAPS(기상청 국지 수치예보 모델)
+# 모델 입력: 발전량·관측·영상(~D일 20시)
+# 예보 자료: D일 17시 발표 단기예보, D일 09시 실행 LDAPS(기상청 국지 수치예보 모델)
 # 출력:
 # - data/track_daily/samples.csv: 표본 표
 # - data/track_daily/img_local_{코드}.npy: 발전소 주변 영상 (날짜, 시각 15, 41, 49)
@@ -31,7 +32,7 @@ cf = HM.pivot_table(index=["code", "date"], columns="hour", values="cf", dropna=
 stop = HM.groupby(["code", "date"]).stop_day.first()
 S = pd.DataFrame({"y_today": cf.sum(axis=1, min_count=N_SLOT).where(~stop)}).reset_index()
 
-# 날짜 → 학습·검증·평가 구간
+# 데이터 구간 구분
 S["구간"] = None
 for k, (a, b) in SPLITS.items():
     S.loc[(S.date >= a) & (S.date <= b), "구간"] = k
@@ -48,7 +49,7 @@ S["doy_sin"], S["doy_cos"] = np.sin(doy), np.cos(doy)               # 계절: �
 # rain_day: 하루 강수량 합 0 초과 시 1
 day_wx = HM.groupby(["code", "date"]).agg(ta_day=("ta", "mean"), td_day=("td", "mean"),
                                           rain_day=("rn", lambda s: float(s.fillna(0).sum() > 0)),
-                                          wx_filled=("wx_filled", "sum"),   # 보완한 관측 결측 수·영상 수, 점검용
+                                          wx_filled=("wx_filled", "sum"),   # 보완한 관측 결측 수·영상 수(점검용)
                                           n_img=("has_img", "sum")).reset_index()
 S = S.merge(day_wx, on=["code", "date"])
 
@@ -60,7 +61,7 @@ for v, name in [("dc10Tca", "tca"), ("ss", "ss"), ("hm", "hm")]:
 S["img_row"] = S.date.map(                                          # 영상 배열의 날짜 행 번호
     pd.Series(np.arange(D), index=DATES))
 
-# 영상 밝기 입력: 중심 3×3·41×49 평균 밝기에 8호 보정 → bs·bh 시각별 열
+# 영상 밝기 입력: 중심 3×3·41×49 평균 밝기에 8호 보정 -> bs·bh 시각별 열
 for v, src in (("bs", "b3"), ("bh", "b_half")):
     HM[v] = np.where(HM.sat == "H08", HM[src] * H8_SCALE, HM[src])
     w = HM.pivot_table(index=["code", "date"], columns="hour", values=v, dropna=False)
@@ -68,7 +69,7 @@ for v, src in (("bs", "b3"), ("bh", "b_half")):
     S = S.merge(w.reset_index(), on=["code", "date"])
 
 # 출력제어·고장 의심일: 10~15시 중 맑은데(일조 0.5 이상) 발전 0인 시간이 2시간 이상
-# 학습 제외 여부는 3_model/train_nextday에서 결정
+# 학습 제외 여부: 3_model/train_nextday에서 결정
 HM["ss_same"] = HM.groupby(["code", "date"]).ss.shift(-1)          # 발전량과 같은 1시간 구간의 일조
 ab = HM[HM.hour.between(10, 14)]
 bad = ((ab.cf == 0) & (ab.ss_same >= 0.5) &
@@ -100,14 +101,14 @@ for code in CODES:
 
 np.save(OUT / "img_mask.npy", MASK)
 
-# 한반도 영상 축소: 가로세로 8픽셀씩 묶어 평균, 281×384 → 35×48
-slot = pd.Series(np.arange(D * N_SLOT), index=pd.DatetimeIndex(first.datetime_kst))   # 시각 → 행 번호
+# 한반도 영상 축소: 가로세로 8픽셀씩 묶어 평균, 281×384 -> 35×48
+slot = pd.Series(np.arange(D * N_SLOT), index=pd.DatetimeIndex(first.datetime_kst))   # 시각 -> 행 번호
 wide = np.full((D * N_SLOT, 35, 48), np.nan, np.float32)            # 영상 없는 시각은 NaN
 for fp in sorted(KOREA.glob("korea_*.npz")):
     with np.load(fp) as d:
         x, t = d["x"], pd.DatetimeIndex(d["t"])
 
-    # 281은 8로 안 나누어떨어져 맨 아래 픽셀 1행 제외
+    # 281은 8로 나누어떨어지지 X -> 맨 아래 픽셀 1행 제외
     wide[slot.reindex(t).values.astype(int)] = (x[:, :280].astype(np.float32)
                                                 .reshape(len(x), 35, 8, 48, 8).mean((2, 4)))
 
@@ -151,7 +152,7 @@ S["f_miss"] = S[fcols].isna().all(axis=1).astype(float)             # 예보 전
 
 # LDAPS 일사 예보 (W/m²): D일 09시 실행, D+1일 05~20시
 # 밤 일사는 0으로 수정 (8~4월 예보 중 해가 진 뒤에도 10~60 W/m² 값이 들어 있는 경우)
-# 태양 위치는 밤 판정에만 사용, 입력에서 제외
+# 태양 위치는 밤 판정에만 사용(입력에서 제외)
 LD = pd.read_csv(WEATHER / "ldaps_points.csv", dtype={"tmfc": str, "tmef": str})
 t = pd.to_datetime(LD.tmef, format="%Y%m%d%H").dt.tz_localize("UTC")      # 1시간 평균 구간의 끝 시각 (UTC)
 night = np.zeros(len(LD), bool)
