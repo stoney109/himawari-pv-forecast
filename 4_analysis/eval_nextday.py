@@ -44,7 +44,7 @@ rows = [{"비교": f"{a} → {b}"} | week_boot(F.y, F[a], F[b], F.date)
         for a, b in PAIRS]
 
 # 같은 앙상블의 1단계 모델 대비 최종 모델
-rows.append({"비교": "앙상블 학습만 → 학습+검증"}
+rows.append({"비교": "앙상블 학습만 -> 학습+검증"}
             | week_boot(F.y, T["앙상블 NN+GBM"], F["앙상블 NN+GBM"], F.date))
 
 C = pd.DataFrame(rows).round(2)

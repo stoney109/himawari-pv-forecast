@@ -38,7 +38,7 @@ dps = (ps[19] - ps[9]).rename("dps")
 S["stnId"] = S.code.map(STN)
 S = S.join(snow, on=["stnId", "date"]).join(dps, on=["stnId", "date"])
 
-# 2·3일 전 총량: 날짜를 k일 뒤로 옮겨 결합 → D일 행에 D-k일 총량
+# 2-3일 전 총량은 날짜 k일 뒤로 이동 후 결합 -> D일 행에 D-k일 총량
 # 1일 전 총량은 기존 입력에 포함
 Y = S[["code", "date", "y_today"]]
 for k in (2, 3):
@@ -82,7 +82,7 @@ yv, dv = y[va], S.date[va]
 
 def fit(cols):
     # 학습 구간으로 GBM 학습 후 검증 구간 예측값 return
-    # 학습 표본 1만 개 미만이라 early stopping 꺼짐, 트리 500개 전부 학습
+    # 학습 표본 1만 개 미만 -> early stopping 꺼짐, 트리 500개 전부 학습
     m = HistGradientBoostingRegressor(max_iter=500, learning_rate=0.05, max_leaf_nodes=31,
                                       l2_regularization=1.0,
                                       loss="absolute_error", random_state=SEED)

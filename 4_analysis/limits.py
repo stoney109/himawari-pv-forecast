@@ -15,7 +15,7 @@ import numpy as np, pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # 상위 폴더 common.py 불러오기용
 from common import DATA, WEATHER, CHECK, nmae
 
-STN = {"IS": 112, "BY": 159, "HC": 192}         # 발전소 코드 → 관측 일사가 있는 ASOS 지점 번호
+STN = {"IS": 112, "BY": 159, "HC": 192}         # 발전소 코드 -> 관측 일사가 있는 ASOS 지점 번호
 FINAL = "앙상블 NN+GBM"
 
 P = (pd.read_csv(DATA / "result/track_daily/v5/preds_y_next_trva.csv")
@@ -35,7 +35,7 @@ A = A[A.stnId.isin(STN.values()) & A.tm.dt.hour.between(6, 20)]
 mid = (A[A.tm.dt.hour.between(10, 16)]
        .groupby(["stnId", A.tm.dt.date]).icsr.count())
 D = (A.groupby(["stnId", A.tm.dt.date]).icsr.sum()
-      .div(3.6)                                 # MJ/m² → kWh/m²
+      .div(3.6)                                 # MJ/m² -> kWh/m²
       .rename("obs")[mid[mid == 7].index])
 D = D.rename_axis(["stn", "day"]).reset_index()
 
@@ -44,7 +44,7 @@ Q = P[P.code.isin(STN)].copy()
 Q["stn"] = Q.code.map(STN)
 Q["day"] = (pd.to_datetime(Q.date) + pd.Timedelta(days=1)).dt.date    # 예측 대상일 = 표본 날짜 다음 날
 Q = Q.merge(D, on=["stn", "day"], validate="m:1")
-Q["ld"] = Q.ld_sum / 1000                       # LDAPS 일 합계, Wh/m² → kWh/m²
+Q["ld"] = Q.ld_sum / 1000                       # LDAPS 일 합계, Wh/m² -> kWh/m²
 Q["ferr"] = Q.ld - Q.obs                        # 일사 예보 오차. 양수: 과대 예보
 print(f"표본 {len(Q)} | LDAPS·관측 상관 {Q.ld.corr(Q.obs):.2f} | "
       f"일사 예보 오차와 발전량 예측 오차의 Pearson {Q.ferr.corr(Q.err):.2f}")
