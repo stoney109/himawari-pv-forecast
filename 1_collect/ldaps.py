@@ -27,7 +27,7 @@ def fetch(job):
     code, tmfc = job
     for _ in range(3):                      # 통신 오류 또는 16개 시각 미달 시 최대 3회 시도
         try:
-            # 요청 인자. 출처: 기상청 API허브 수치모델 안내 (https://apihub.kma.go.kr/apiList.do?seqApi=9)
+            # 요청 인자. 출처: 기상청 API허브 수치모델 안내
             # group UMKR: UM 한반도모델 1.5km = LDAPS
             # nwp N128: 모델 버전 구분
             # data U: 단일면 자료

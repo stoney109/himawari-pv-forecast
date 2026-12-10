@@ -21,7 +21,7 @@ KEY = requests.utils.unquote(               # 포털에서 발급한 인코딩 �
 def fetch_page(stn, a, b, page):
     # 지점 stn의 a~b일 시간자료 중 page번째 페이지 요청. a·b: YYYYMMDD, page: 1부터, 페이지당 PAGE행
     # return: (행 목록, 전체 행 수)
-    # 통신 오류 시 최대 3회 시도(JSON 아닌 응답 또는 오류 코드는 재시도 없이 오류 발생)
+    # 통신 오류 시 최대 3회 시도
     for k in range(3):
         try:
             r = requests.get(URL, timeout=30, params={
@@ -62,7 +62,7 @@ if __name__ == "__main__":
             a, b = (max(f"{y}0101", PERIOD[0].replace("-", "")),
                     min(f"{y}1231", PERIOD[1].replace("-", "")))
 
-            # 페이지 단위 수신. 받은 행 수가 전체 행 수에 도달 or 빈 응답 -> 수신 종료
+            # 전체 자료 페이지 단위로 수집
             items, page, total = [], 1, None
             while total is None or len(items) < total:
                 got, total = fetch_page(stn, a, b, page)
