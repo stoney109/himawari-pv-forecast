@@ -3,7 +3,7 @@
 # - 변수 4200: TDSWS 지표 하향 단파복사, 단위 W/m², 직전 1시간 평균
 # - 당일 00UTC = 09시 KST 실행, 예측 +20~+35시간 = 다음 날 05~20시 KST
 # - 위치: 발전소 위경도에서 가장 가까운 격자점
-# 인증키: 실행 폴더의 kma_hub_key.txt, 저장소에 미포함
+# 인증키: 실행 폴더의 kma_hub_key.txt(저장소에 미포함)
 # 출력:
 # - data/weather/ldaps_points.csv: 발전소 × 실행일 × 대상 시각의 일사량
 
@@ -17,7 +17,7 @@ from common import WEATHER, PERIOD, PLANTS
 URL = "https://apihub.kma.go.kr/api/typ06/url/um_grib_pt_tmfc.php"
 KEY = Path("kma_hub_key.txt").read_text(encoding="utf-8").strip()
 OUT = WEATHER / "ldaps_points.csv"
-ISSUE = pd.date_range(                      # 실행일. 다음 날 대상이므로 기간 말일의 전날까지
+ISSUE = pd.date_range(                      # 실행일. 기간 말일의 전날까지(다음 날 대상이므로)
     PERIOD[0], pd.Timestamp(PERIOD[1]) - pd.Timedelta(days=1))
 
 

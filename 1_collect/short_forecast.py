@@ -1,6 +1,6 @@
 # 기상청 과거 단기예보 수집. 당일 17시 발표, 다음 날 대상
 # 기상청 API허브 (https://apihub.kma.go.kr) nph-dfs_shrt_grd
-# 인증키: 실행 폴더의 kma_hub_key.txt, 저장소에 미포함
+# 인증키: 실행 폴더의 kma_hub_key.txt(저장소에 미포함)
 # 출력:
 # - data/weather/fcst_points.csv: 발전소 5곳의 중심 격자점 값과 주변 3×3 평균. 전국 격자 값은 미저장
 
@@ -22,7 +22,7 @@ PTS = {"IS": (56, 124), "YR": (86, 119), "SC": (101, 120), "BY": (97, 74), "HC":
 # - REH 습도 %: 12시
 # 3시간 간격: 2021-06-28 개편 전 동네예보는 3시간 간격, 개편 후 단기예보는 1시간 간격. 두 체계 공통 시각만 수집
 VARS = [("SKY", [6, 9, 12, 15, 18]), ("POP", [9, 12, 15]), ("PTY", [9, 12, 15]), ("REH", [12])]
-ISSUE = pd.date_range(                      # 발표일. 다음 날 대상이므로 기간 말일의 전날까지
+ISSUE = pd.date_range(                      # 발표일. 기간 말일의 전날까지(다음 날 대상이므로)
     PERIOD[0], pd.Timestamp(PERIOD[1]) - pd.Timedelta(days=1))
 MAX_CALLS = 13000                           # 일일 한도 2만 회·5GB. 13,000회 × 341KB ≈ 4.4GB (2일에 걸쳐 수집)
 

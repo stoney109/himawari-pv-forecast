@@ -1,6 +1,6 @@
 # 기상청 ASOS(종관기상관측) 시간자료 수집
 # 공공데이터포털 기상청_지상(종관, ASOS) 시간자료 조회서비스 (https://www.data.go.kr/data/15057210/openapi.do)
-# 인증키: 실행 폴더의 kma_key.txt, 저장소에 미포함
+# 인증키: 실행 폴더의 kma_key.txt(저장소에 미포함)
 # 출력:
 # - data/weather/asos_{지점}_{연도}.csv: 지점·연도별 시간자료
 # - data/weather/asos_hourly.csv: 전체 합본
@@ -14,14 +14,14 @@ from common import WEATHER, PERIOD, STN_CAND
 URL = "http://apis.data.go.kr/1360000/AsosHourlyInfoService/getWthrDataList"
 PAGE = 999                                  # 요청당 행 수
 kf = Path("kma_key.txt")                    # 인증키 파일
-KEY = requests.utils.unquote(               # 포털에서 발급한 인코딩 키 → 원문으로 디코딩
+KEY = requests.utils.unquote(               # 포털에서 발급한 인코딩 키 -> 원문으로 디코딩
     os.environ.get("KMA_KEY") or kf.read_text(encoding="utf-8").strip())
 
 
 def fetch_page(stn, a, b, page):
     # 지점 stn의 a~b일 시간자료 중 page번째 페이지 요청. a·b: YYYYMMDD, page: 1부터, 페이지당 PAGE행
     # return: (행 목록, 전체 행 수)
-    # 통신 오류 시 최대 3회 시도. JSON 아닌 응답 또는 오류 코드는 재시도 없이 오류 발생
+    # 통신 오류 시 최대 3회 시도(JSON 아닌 응답 또는 오류 코드는 재시도 없이 오류 발생)
     for k in range(3):
         try:
             r = requests.get(URL, timeout=30, params={
@@ -33,7 +33,7 @@ def fetch_page(stn, a, b, page):
             continue
 
         if not r.text.lstrip().startswith("{"):   # 키 오류·호출 한도 초과 시 JSON 아닌 응답
-            raise RuntimeError(f"JSON 아닌 응답, 키 또는 한도 확인 필요: {r.text[:300]}")
+            raise RuntimeError(f"JSON 아닌 응답: {r.text[:300]}")
 
         j = r.json()["response"]
         if j["header"]["resultCode"] == "03":           # 03: 자료 없음
@@ -62,7 +62,7 @@ if __name__ == "__main__":
             a, b = (max(f"{y}0101", PERIOD[0].replace("-", "")),
                     min(f"{y}1231", PERIOD[1].replace("-", "")))
 
-            # 페이지 단위 수신. 받은 행 수가 전체 행 수에 도달하거나 빈 응답이면 수신 종료
+            # 페이지 단위 수신. 받은 행 수가 전체 행 수에 도달 or 빈 응답 -> 수신 종료
             items, page, total = [], 1, None
             while total is None or len(items) < total:
                 got, total = fetch_page(stn, a, b, page)
@@ -76,7 +76,7 @@ if __name__ == "__main__":
             pd.DataFrame(items).to_csv(fp, index=False, encoding="utf-8-sig")
             print(stn, y, len(items))               # 지점, 연도, 받은 행 수
 
-    # 지점·연도 파일 → 합본
+    # 지점·연도 파일 -> 합본
     W = pd.concat([pd.read_csv(f, low_memory=False)
                    for f in sorted(WEATHER.glob("asos_*_*.csv"))],
                   ignore_index=True)

@@ -40,7 +40,7 @@ def find(t_kst):
     # 9호 운영 전과 8호 대체 운영 기간은 8호 우선
     main = "8" if t0 < H9_START or H8_BACKUP[0] <= t0 < H8_BACKUP[1] else "9"
 
-    for off in OFFSETS:   # 정각 → ±10분 → ±20분 순 탐색
+    for off in OFFSETS:   # 정각 -> ±10분 -> ±20분 순 탐색
         t = t0 + dt.timedelta(minutes=off)
         for sat in (main, "9" if main == "8" else "8"):   # 운영 위성 먼저, 파일 없으면 다른 위성
             if requests.head(url_of(sat, t), timeout=30).status_code == 200:   # HEAD 요청으로 파일 존재만 확인
