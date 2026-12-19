@@ -62,7 +62,7 @@ P = pd.read_csv(R / "track_daily/v5/preds_y_next_trva.csv").query("구간 == '�
 nm = lambda c: nmae(P.y, P[c])                                      # 예측 열 c의 평가 nMAE
 C = pd.read_csv(CHECK / "eval_contrib.csv").set_index("비교")       # eval_nextday.py 입력별 기여도
 
-# (표시 이름, 예측 열, 색), 왼쪽 → 오른쪽
+# (표시 이름, 예측 열, 색), 왼쪽 -> 오른쪽
 steps = [("persistence", "지속", BASE),
          ("발전 기록", "NN 발전량만", CMP),
          ("+ 단기예보", "NN +예보", FCST),

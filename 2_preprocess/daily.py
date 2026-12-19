@@ -1,8 +1,7 @@
 # 다음 날 총 발전량 예측용 표본 생성
 # 행: 발전소 × 날짜 D
 # 정답 y_next: D+1일 05~20시 발전량 합 ÷ 설비 용량
-# 모델 입력: 발전량·관측·영상(~D일 20시)
-# 예보 자료: D일 17시 발표 단기예보, D일 09시 실행 LDAPS(기상청 국지 수치예보 모델)
+# 모델 입력: 발전량·관측·영상(~D일 20시), D일 17시 발표 단기예보, D일 09시 실행 LDAPS
 # 출력:
 # - data/track_daily/samples.csv: 표본 표
 # - data/track_daily/img_local_{코드}.npy: 발전소 주변 영상 (날짜, 시각 15, 41, 49)
@@ -108,7 +107,7 @@ for fp in sorted(KOREA.glob("korea_*.npz")):
     with np.load(fp) as d:
         x, t = d["x"], pd.DatetimeIndex(d["t"])
 
-    # 281은 8로 나누어떨어지지 X -> 맨 아래 픽셀 1행 제외
+    # 281이 8로 나누어떨어지지 X -> 가장 관련성이 적은 맨 아래 픽셀 1행 제외
     wide[slot.reindex(t).values.astype(int)] = (x[:, :280].astype(np.float32)
                                                 .reshape(len(x), 35, 8, 48, 8).mean((2, 4)))
 

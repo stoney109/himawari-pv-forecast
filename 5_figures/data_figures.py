@@ -83,7 +83,7 @@ print("Pearson", round(h.b.corr(h.cf), 2))
 q = S[(S.구간 == "학습") & S.y_next.notna() & S.ld_sum.notna()]
 
 f, ax = new(6.6, 4.7, layout=None)
-ax.hexbin(q.ld_sum / 1000, q.y_next, gridsize=36, bins="log", mincnt=1, linewidths=0,   # Wh/m² → kWh/m²
+ax.hexbin(q.ld_sum / 1000, q.y_next, gridsize=36, bins="log", mincnt=1, linewidths=0,   # Wh/m² -> kWh/m²
           cmap=LinearSegmentedColormap.from_list("o", ["#fdeee2", FCST, "#7a3205"]))
 ax.set(ylim=(0, 7.2),
        xlabel="전날 예보한 다음 날 일사량 합, kWh/m²", ylabel="다음 날 실제 발전량, kWh/kW")
@@ -92,7 +92,7 @@ print("Spearman", round(q.ld_sum.corr(q.y_next, method="spearman"), 2))
 
 
 # 그림 6. 맑은 날씨에도 발전량 0인 의심일. 삼척 2023-04-28 정상, 04-30 의심일
-H["ss_same"] = H.groupby(["code", "date"]).ss.shift(-1)      # ASOS 일조는 직전 1시간 값 → h~h+1시 일조
+H["ss_same"] = H.groupby(["code", "date"]).ss.shift(-1)      # ASOS 일조는 직전 1시간 값 -> h~h+1시 일조
 D = {k: H[(H.code == "SC") & (H.date == k) & H.hour.between(6, 18)].set_index("hour")   # 날짜별 06~18시 행
      for k in ("2023-04-28", "2023-04-30")}
 

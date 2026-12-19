@@ -51,7 +51,7 @@ def save(f, name, tight=False):
 
 
 def hbars(rows, name, xmax, w=7.9, h=4.2, fs=18, bh=0.64, xlabel="nMAE (%)", tight=False):
-    # 가로 막대 그림. rows: (이름, nMAE, 색) 목록, 위 → 아래 순서. xmax: x축 최대값
+    # 가로 막대 그림. rows: (이름, nMAE, 색) 목록, 위 -> 아래 순서. xmax: x축 최대값
     # fs: 값 글자 크기, bh: 막대 두께, tight: constrained 대신 tight layout
     f, ax = new(w, h, layout=None if tight else "constrained")
     for i, (n, v, c) in enumerate(rows):

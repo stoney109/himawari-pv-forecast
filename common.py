@@ -32,7 +32,7 @@ STN_CAND = {"IS": [112], "YR": [121], "SC": [106, 130, 216], "BY": [159], "HC": 
 
 
 def split_of(dates):
-    # 날짜 → 구간 이름, 기간 밖 None
+    # 날짜 -> 구간 이름, 기간 밖 None
     d = pd.DatetimeIndex(dates)
     out = np.full(len(d), None, object)
     for k, (a, b) in SPLITS.items():

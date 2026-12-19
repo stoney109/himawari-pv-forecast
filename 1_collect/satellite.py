@@ -50,13 +50,13 @@ def find(t_kst):
 
 
 def shrink(a):
-    # 0.5km → 2km, 4×4 픽셀 평균
+    # 0.5km -> 2km, 4×4 픽셀 평균
     h, w = a.shape[0] // 4 * 4, a.shape[1] // 4 * 4
     return a[:h, :w].reshape(h // 4, 4, w // 4, 4).mean(axis=(1, 3))
 
 
 def fetch(sat, t, dtype=np.float16):
-    # 다운로드 → 압축 해제 → 한반도 영역 크롭 → 2km 축소 → 원본 삭제
+    # 다운로드 -> 압축 해제 -> 한반도 영역 크롭 -> 2km 축소 -> 원본 삭제
     for k in range(3):
         try:
             r = requests.get(url_of(sat, t), timeout=120)
@@ -79,7 +79,7 @@ def fetch(sat, t, dtype=np.float16):
 
 
 def extract_month(ym):
-    # 월별 정시 영상 → npz
+    # 월별 정시 영상 -> npz
     # x: 영상 (장 수, 281, 384), 반사도 %
     # t: 정시 KST
     # used_kst: 실제 사용 영상 시각
